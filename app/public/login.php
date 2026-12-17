@@ -12,7 +12,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($row && password_verify($pass, (string)($row['password_hash'] ?? ''))) {
         session_regenerate_id(true);
-        $_SESSION['uid'] = $row['id']; $_SESSION['login'] = $row['login'];
+        $params = session_get_cookie_params();
+        setcookie(session_name(), session_id(), [
+            'expires'  => 0,
+            'path'     => $params['path'] ?: '/',
+            'domain'   => $params['domain'] ?: '',
+            'secure'   => (bool)$params['secure'],
+            'httponly' => true,
+            'samesite' => $params['samesite'] ?: 'Lax',
+        ]);
+        $_SESSION['uid'] = (int)$row['id'];
+        $_SESSION['login'] = (string)$row['login'];
         echo 'Вітаю, ' . h((string)$row['login']) . '!';
     } else {
         echo 'Невірний логін або пароль';

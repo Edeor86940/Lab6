@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['f'])) {
     } else {
         $safeName = bin2hex(random_bytes(16)) . '.' . $ext;
         if (move_uploaded_file($file['tmp_name'], $storageDir . '/' . $safeName)) {
-            echo 'Файл завантажено безпечно: ' . h($safeName);
+            echo 'Файл збережено: ' . h($safeName);
         } else {
             echo 'Не вдалося зберегти файл.';
         }

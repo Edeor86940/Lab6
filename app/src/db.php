@@ -8,12 +8,18 @@ header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; for
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 
-// Безпечні cookie сесії (строго ДО session_start)
+
+ini_set('session.use_strict_mode', '1');
+
 session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => false, 
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
 session_start();
+
 
 // Параметри підключення з оточення
 $host = getenv('DB_HOST') ?: 'db';
