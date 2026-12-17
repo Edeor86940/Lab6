@@ -1,19 +1,27 @@
 <?php require __DIR__ . '/../src/db.php'; page_start('Вхід');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $login = $_POST['login'];
-    $pass  = md5($_POST['password']);                                    // слабкий хеш без солі
-    $sql   = "SELECT * FROM users WHERE login = '$login' AND password_md5 = '$pass'";   // SQL-ін'єкція
-    $row   = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC);
-    if ($row) {
-        $_SESSION['uid'] = $row['id']; $_SESSION['login'] = $row['login'];  // ID сесії не оновлюється
-        echo "Вітаю, {$row['login']}!";
+    csrf_check();
+    $login = v_login((string)($_POST['login'] ?? ''));
+    $pass  = (string)($_POST['password'] ?? '');
+    if ($login !== null && $pass !== '') {
+        $stmt = $pdo->prepare('SELECT id, login, password_hash FROM users WHERE login = ?');
+        $stmt->execute([$login]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    } else {
+        $row = false;
+    }
+    if ($row && password_verify($pass, (string)($row['password_hash'] ?? ''))) {
+        session_regenerate_id(true);
+        $_SESSION['uid'] = $row['id']; $_SESSION['login'] = $row['login'];
+        echo 'Вітаю, ' . h((string)$row['login']) . '!';
     } else {
         echo 'Невірний логін або пароль';
     }
 }
 ?>
 <form method="post">
+  <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
   Логін: <input name="login"> Пароль: <input name="password" type="password">
   <button>Увійти</button>
 </form>
-<?php page_end();
+<?php page_end(); ?>
